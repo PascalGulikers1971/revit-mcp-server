@@ -32,6 +32,21 @@ def register_structure_tools(mcp, revit_get, revit_post, revit_image=None):
         return format_response(response)
 
     @mcp.tool()
+    async def select_all_grids(
+        ctx: Context = None,
+    ) -> str:
+        """Select every grid line in the active Revit model.
+
+        This clears the current selection and sets it to all grid elements in the
+        project so the user can inspect or edit them together.
+
+        Args:
+            ctx: MCP context for logging
+        """
+        response = await revit_post("/select_all_grids/", {}, ctx)
+        return format_response(response)
+
+    @mcp.tool()
     async def create_structural_framing(
         elements: list[dict],
         ctx: Context = None,

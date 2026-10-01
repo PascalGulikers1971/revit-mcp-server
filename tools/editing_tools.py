@@ -50,6 +50,22 @@ def register_editing_tools(mcp, revit_get, revit_post, revit_image=None):
         return format_response(response)
 
     @mcp.tool()
+    async def move_selected_to_ifc_workset(
+        element_ids: list[int] | None = None,
+        workset_name: str = "IfcExport",
+        ctx: Context = None,
+    ) -> str:
+        """Move selected elements, or explicit IDs, to the IFC export workset.
+
+        Creates the workset if it does not exist yet and assigns all selected
+        elements to it. If no element_ids are provided, the current Revit
+        selection is used.
+        """
+        data = {"element_ids": element_ids, "workset_name": workset_name}
+        response = await revit_post("/move_selected_to_ifc_workset/", data, ctx)
+        return format_response(response)
+
+    @mcp.tool()
     async def get_selected_elements(
         ctx: Context = None,
     ) -> str:

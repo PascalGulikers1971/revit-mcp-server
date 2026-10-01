@@ -6,6 +6,7 @@ Handles element deletion, modification, and selection retrieval
 
 from utils import get_element_name, make_element_id, get_element_id_value, suppress_warnings
 from pyrevit import routes, revit, DB
+from .ifc_workset import canonical_ifc_workset_name
 import json
 import traceback
 import logging
@@ -250,6 +251,118 @@ def register_editing_routes(api):
 
         except Exception as e:
             logger.error("Failed to modify element: {}".format(str(e)))
+            error_trace = traceback.format_exc()
+            return routes.make_response(
+                data={"error": str(e), "traceback": error_trace}, status=500
+            )
+
+    @api.route("/move_selected_to_ifc_workset/", methods=["POST"])
+    def move_selected_to_ifc_workset_handler(doc, request, uidoc=None):
+        """Move selected elements (or explicit IDs) to a workset named for IFC export."""
+        try:
+            if not doc:
+                return routes.make_response(
+                    data={"error": "No active Revit document"}, status=503
+                )
+
+            if not request or not request.data:
+                return routes.make_response(
+                    data={"error": "No data provided"}, status=400
+                )
+
+            data = json.loads(request.data) if isinstance(request.data, str) else request.data
+            workset_name = canonical_ifc_workset_name(data.get("workset_name"))
+
+            requested_ids = data.get("element_ids")
+            if requested_ids is None:
+                if not uidoc:
+                    return routes.make_response(
+                        data={"error": "No active UI document and no element_ids provided"}, status=503
+                    )
+                requested_ids = [get_element_id_value(elem_id) for elem_id in uidoc.Selection.GetElementIds()]
+
+            if not requested_ids:
+                return routes.make_response(
+                    data={"error": "No elements selected or provided for workset assignment"}, status=400
+                )
+
+            elements_to_move = []
+            invalid_ids = []
+            for raw_id in requested_ids:
+                try:
+                    element_id = make_element_id(raw_id)
+                    element = doc.GetElement(element_id)
+                    if element is None:
+                        invalid_ids.append({"element_id": raw_id, "reason": "not found"})
+                        continue
+                    elements_to_move.append({"element_id": get_element_id_value(element_id), "element": element})
+                except Exception as exc:
+                    invalid_ids.append({"element_id": raw_id, "reason": str(exc)})
+
+            if not elements_to_move:
+                return routes.make_response(
+                    data={"error": "No valid elements to move to IFC workset", "invalid_ids": invalid_ids}, status=404
+                )
+
+            workset_table = doc.GetWorksetTable()
+            target_workset = None
+            for ws in DB.FilteredWorksetCollector(doc).OfKind(DB.WorksetKind.UserWorkset).ToWorksets():
+                if ws.Name.lower() == workset_name.lower():
+                    target_workset = ws
+                    break
+
+            target_workset_id = workset_table.GetWorksetId(workset_name)
+            if target_workset_id == DB.WorksetId.InvalidWorksetId:
+                if target_workset is None:
+                    try:
+                        target_workset = DB.Workset.Create(doc, workset_name)
+                    except Exception:
+                        target_workset = None
+                if target_workset is None:
+                    return routes.make_response(
+                        data={"error": "Could not create or find workset '{}'".format(workset_name)}, status=500
+                    )
+                target_workset_id = target_workset.Id
+
+            t = DB.Transaction(doc, "Move to IFC Workset via MCP")
+            t.Start()
+            suppress_warnings(t)
+
+            try:
+                moved_ids = []
+                failed = []
+                for item in elements_to_move:
+                    elem = item["element"]
+                    try:
+                        elem.WorksetId = target_workset_id
+                        moved_ids.append(item["element_id"])
+                    except Exception as exc:
+                        failed.append({"element_id": item["element_id"], "reason": str(exc)})
+
+                t.Commit()
+
+                message = "Moved {} element{} to workset '{}'".format(
+                    len(moved_ids), "s" if len(moved_ids) != 1 else "", workset_name
+                )
+                return routes.make_response(
+                    data={
+                        "status": "success",
+                        "workset_name": workset_name,
+                        "moved_count": len(moved_ids),
+                        "moved_ids": moved_ids,
+                        "failed": failed,
+                        "invalid_ids": invalid_ids,
+                        "message": message,
+                    }
+                )
+
+            except Exception as tx_error:
+                if t.HasStarted() and not t.HasEnded():
+                    t.RollBack()
+                raise tx_error
+
+        except Exception as e:
+            logger.error("Failed to move elements to IFC workset: {}".format(str(e)))
             error_trace = traceback.format_exc()
             return routes.make_response(
                 data={"error": str(e), "traceback": error_trace}, status=500

@@ -65,6 +65,20 @@ The `revit_mcp/` folder and `startup.py` need to run inside Revit via pyRevit.
 4. Add the path to the `.extension` folder
 5. Reload pyRevit (or restart Revit)
 
+To install the optional **Revisiebeheer** button, copy the
+`pyrevit_extension\Guli FunForMy.extension\Guly FunForMe.tab\Revisionbeheer.panel`
+folder into the matching `Guly FunForMe.tab` folder in your Guli pyRevit
+extension, then reload pyRevit.
+
+The same extension also contains a **Tekeningen** button in the
+`Tekeningen.panel`. It lists all sheets, their names, and placed views in the
+pyRevit output window. Its `icon.png` is the button image.
+
+The **Script Runner** button in `Python.panel` opens an editor for pasting and
+running Python scripts in the active Revit session. Scripts run with full access
+to Revit, the open model, and the current user's permissions; only run code you
+trust. The runner does not save pasted scripts.
+
 ### Step 3: Activate pyRevit Routes
 
 1. In Revit, go to pyRevit tab > Settings
@@ -144,7 +158,7 @@ mcp dev main.py
 
 Then open `http://127.0.0.1:6274` in your browser.
 
-## Supported Tools (48)
+## Supported Tools (51)
 
 ### Create (15)
 
@@ -182,6 +196,7 @@ Then open `http://127.0.0.1:6274` in your browser.
 | `get_selected_elements` | Get currently selected elements |
 | `list_category_parameters` | List parameters for a category |
 | `get_element_properties` | Get all parameters and properties of an element |
+| `select_all_grids` | Select every grid line in the active model |
 
 ### Modify (8)
 
@@ -206,6 +221,7 @@ Then open `http://127.0.0.1:6274` in your browser.
 | `get_material_quantities` | Material takeoff data |
 | `check_clashes` | Detect hard clashes (interferences) between disciplines, e.g. structure vs MEP |
 | `analyze_model_statistics` | Element counts and model stats |
+| `list_revisions` | List model revisions and the sheets where they appear |
 
 ### Document (3)
 
@@ -213,6 +229,7 @@ Then open `http://127.0.0.1:6274` in your browser.
 |------|-------------|
 | `create_dimensions` | Create dimension annotations |
 | `export_document` | Export views to PDF or image |
+| `add_revision` | Create a revision and optionally assign it to sheets |
 
 ### Interop & Persistence (4)
 
@@ -247,7 +264,7 @@ This server supports Revit 2024, 2025, 2026, and 2027 through centralized helper
 
 No configuration needed — version detection is automatic via try/except at runtime.
 
-> **Revit 2027 note:** Revit 2027 runs on **.NET 10** (vs .NET 8 in 2025/2026). This MCP server is pyRevit-based, so .NET compatibility is handled by pyRevit itself — ensure you run a **pyRevit build with Revit 2027 support**. None of the 48 tools use APIs removed in 2027 (AXM/FormIt import, `Mechanical.Zone` members, legacy rebar creation, or the dropped `EnergyDataSettings` properties).
+> **Revit 2027 note:** Revit 2027 runs on **.NET 10** (vs .NET 8 in 2025/2026). This MCP server is pyRevit-based, so .NET compatibility is handled by pyRevit itself — ensure you run a **pyRevit build with Revit 2027 support**. None of the 50 tools use APIs removed in 2027 (AXM/FormIt import, `Mechanical.Zone` members, legacy rebar creation, or the dropped `EnergyDataSettings` properties).
 
 ## Unit Handling
 

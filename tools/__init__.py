@@ -17,6 +17,7 @@ def register_tools(mcp_server, revit_get_func, revit_post_func, revit_image_func
     from .annotation_tools import register_annotation_tools
     from .analysis_tools import register_analysis_tools
     from .documentation_tools import register_documentation_tools
+    from .revision_tools import register_revision_tools
     from .room_tools import register_room_tools
     from .view_management_tools import register_view_management_tools
     from .tag_tools import register_tag_tools
@@ -43,6 +44,7 @@ def register_tools(mcp_server, revit_get_func, revit_post_func, revit_image_func
     register_annotation_tools(mcp_server, revit_get_func, revit_post_func, revit_image_func)
     register_analysis_tools(mcp_server, revit_get_func, revit_post_func, revit_image_func)
     register_documentation_tools(mcp_server, revit_get_func, revit_post_func, revit_image_func)
+    register_revision_tools(mcp_server, revit_get_func, revit_post_func)
     register_room_tools(mcp_server, revit_get_func, revit_post_func, revit_image_func)
     register_view_management_tools(mcp_server, revit_get_func, revit_post_func, revit_image_func)
     register_tag_tools(mcp_server, revit_get_func, revit_post_func, revit_image_func)

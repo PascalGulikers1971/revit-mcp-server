@@ -65,6 +65,10 @@ def register_routes():
 
         register_documentation_routes(api)
 
+        from revit_mcp.revisions import register_revision_routes
+
+        register_revision_routes(api)
+
         from revit_mcp.rooms import register_room_routes
 
         register_room_routes(api)

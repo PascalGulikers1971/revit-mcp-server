@@ -517,4 +517,61 @@ def register_views_routes(api):
                 status=500,
             )
 
+    @api.route("/levels_in_active_view/", methods=["GET"])
+    def get_levels_in_active_view(doc, uidoc):
+        """Return the levels visible in the active Revit view, sorted by elevation."""
+        try:
+            if not doc or not uidoc:
+                return routes.make_response(
+                    data={"error": "No active Revit document or view"}, status=503
+                )
+
+            current_view = uidoc.ActiveView
+            if not current_view:
+                return routes.make_response(
+                    data={"error": "No active view found"}, status=404
+                )
+
+            levels = (
+                DB.FilteredElementCollector(doc, current_view.Id)
+                .OfCategory(DB.BuiltInCategory.OST_Levels)
+                .WhereElementIsNotElementType()
+                .ToElements()
+            )
+
+            levels_info = []
+            for level in levels:
+                try:
+                    level_name = get_element_name(level)
+                    elevation = level.Elevation
+                    levels_info.append(
+                        {
+                            "name": level_name,
+                            "elevation_mm": round(elevation * 304.8, 0),
+                            "elevation_feet": round(elevation, 4),
+                            "id": get_element_id_value(level),
+                        }
+                    )
+                except Exception as exc:
+                    logger.warning("Could not process active-view level: {}".format(str(exc)))
+                    continue
+
+            levels_info.sort(key=lambda x: x["elevation_feet"])
+
+            return routes.make_response(
+                data={
+                    "status": "success",
+                    "view_name": get_element_name(current_view),
+                    "levels": levels_info,
+                    "total_levels": len(levels_info),
+                }
+            )
+
+        except Exception as e:
+            logger.error("Get levels in active view failed: {}".format(str(e)))
+            return routes.make_response(
+                data={"error": "Failed to get levels in active view: {}".format(str(e))},
+                status=500,
+            )
+
     logger.info("Views routes registered successfully")

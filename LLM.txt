@@ -468,11 +468,13 @@ The implementation provides 31 tools organized by category:
 - **export_room_data**: Export room names, numbers, areas, perimeters, departments
 - **get_material_quantities**: Get aggregated material areas and volumes for takeoffs
 - **analyze_model_statistics**: Get element counts grouped by category
+- **list_revisions**: List model revisions with dates, descriptions, and assigned sheets
 
-### **Documentation Tools (3)**
+### **Documentation Tools (5)**
 - **create_sheet**: Create a drawing sheet with title block for construction docs
 - **create_schedule**: Create a schedule (quantity takeoff view) for a category
 - **export_document**: Export a view/sheet to PDF, PNG, JPG, or DWG
+- **add_revision**: Create a revision and optionally assign it to sheets
 
 ### **Color Tools (3)**
 - **color_splash**: Color elements by category and parameter value
@@ -532,6 +534,8 @@ The pyRevit extension exposes these HTTP endpoints under `http://localhost:48884
 - `POST /create_sheet/` - Create drawing sheet
 - `POST /create_schedule/` - Create schedule view
 - `POST /export_document/` - Export view to PDF/PNG/JPG/DWG
+- `GET /revisions/` - List model revisions and assigned sheets
+- `POST /add_revision/` - Create a revision and optionally assign it to sheets
 
 ### **Color & Code Endpoints**
 - `POST /color_splash/` - Color elements by parameter value

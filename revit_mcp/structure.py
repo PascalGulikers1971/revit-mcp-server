@@ -115,6 +115,55 @@ def register_structure_routes(api):
                 data={"error": str(e), "traceback": error_trace}, status=500
             )
 
+    @api.route("/select_all_grids/", methods=["POST"])
+    def select_all_grids_handler(doc, request, uidoc=None):
+        """Select all grid lines in the active Revit model."""
+        try:
+            if not doc:
+                return routes.make_response(
+                    data={"error": "No active Revit document"}, status=503
+                )
+
+            if not uidoc:
+                return routes.make_response(
+                    data={"error": "No active UI document"}, status=503
+                )
+
+            grid_ids = (
+                DB.FilteredElementCollector(doc)
+                .OfCategory(DB.BuiltInCategory.OST_Grid)
+                .WhereElementIsNotElementType()
+                .ToElementIds()
+            )
+
+            uidoc.Selection.SetElementIds(grid_ids)
+
+            selected = []
+            for grid_id in grid_ids:
+                elem = doc.GetElement(grid_id)
+                selected.append({
+                    "id": get_element_id_value(grid_id),
+                    "name": get_element_name(elem) if elem else "Grid",
+                })
+
+            count = len(selected)
+            message = "Selected {} grid{}".format(count, "s" if count != 1 else "")
+            return routes.make_response(
+                data={
+                    "status": "success",
+                    "selected": selected,
+                    "count": count,
+                    "message": message,
+                }
+            )
+
+        except Exception as e:
+            logger.error("Failed to select all grids: {}".format(str(e)))
+            error_trace = traceback.format_exc()
+            return routes.make_response(
+                data={"error": str(e), "traceback": error_trace}, status=500
+            )
+
     @api.route("/create_framing/", methods=["POST"])
     def create_framing_handler(doc, request):
         """Create structural framing (beams) in the Revit model."""

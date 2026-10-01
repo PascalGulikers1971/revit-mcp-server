@@ -58,3 +58,11 @@ def register_view_tools(mcp, revit_get, revit_post, revit_image):
             await ctx.info("Getting elements in current view...")
         response = await revit_get("/current_view_elements/", ctx)
         return format_response(response)
+
+    @mcp.tool()
+    async def get_levels_in_active_view(ctx: Context = None) -> str:
+        """List the levels that are visible in the currently active Revit view."""
+        if ctx:
+            await ctx.info("Getting levels in active view...")
+        response = await revit_get("/levels_in_active_view/", ctx)
+        return format_response(response)
