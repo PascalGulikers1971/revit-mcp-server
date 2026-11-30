@@ -49,21 +49,17 @@ uv sync
 
 ### Step 2: Install the pyRevit extension
 
-The `revit_mcp/` folder and `startup.py` need to run inside Revit via pyRevit.
+The pyRevit entrypoint is kept separate from the development repository so
+pyRevit does not scan `.git`, `.venv`, or other project files during reload.
 
-**Option A — Install from pyRevit (recommended):**
-
-1. In Revit, go to pyRevit tab > Extensions
-2. Find "MCP Server for Revit Python" > Install
-3. Wait for pyRevit to reload
-
-**Option B — Manual install:**
-
-1. Copy the entire repo folder to `%APPDATA%\pyRevit\Extensions\`
-2. Rename the folder to `mcp-server-for-revit-python.extension`
-3. In Revit, go to pyRevit tab > Settings > Custom Extensions
-4. Add the path to the `.extension` folder
-5. Reload pyRevit (or restart Revit)
+1. Keep or clone this repository outside `%APPDATA%\pyRevit\Extensions\`.
+2. In Revit, go to pyRevit tab > Settings > Custom Extensions.
+3. Add this folder as a custom extension search path:
+   `C:\path\to\revit-mcp-server\pyrevit_extension\mcp_server`
+4. Move the old `mcp-server-for-revit-python.extension` checkout out of
+   `%APPDATA%\pyRevit\Extensions\` so pyRevit no longer scans the full
+   repository.
+5. Reload pyRevit (or restart Revit).
 
 To install the optional **Revisiebeheer** button, copy the
 `pyrevit_extension\Guli FunForMy.extension\Guly FunForMe.tab\Revisionbeheer.panel`
@@ -74,10 +70,34 @@ The same extension also contains a **Tekeningen** button in the
 `Tekeningen.panel`. It lists all sheets, their names, and placed views in the
 pyRevit output window. Its `icon.png` is the button image.
 
+The **Sections vastzetten** button in `Sections.panel` lets you pin or unpin
+section markers for selected Section types in the active model. The type list
+is read from the project and shows how many Section views use each type.
+Elevation markers are left unchanged.
+
+The **Grids naar workset** button in `Grids.panel` moves all grids in the
+active workshared model to an existing user workset selected from a list.
+Copy `Grids.panel` into your extension's `Guly FunForMe.tab` folder and reload
+pyRevit to install it. The script can also be pasted into Script Runner.
+It collects the entire Grids category, including multi-segment grids and grids
+outside the current view; linked models are not modified.
+Grid geometry and pinning are unchanged. After confirmation, changes are
+committed in one undoable transaction. Unmodifiable grids or failed updates
+abort the operation instead of leaving a partially updated model.
+
 The **Script Runner** button in `Python.panel` opens an editor for pasting and
 running Python scripts in the active Revit session. Scripts run with full access
 to Revit, the open model, and the current user's permissions; only run code you
-trust. The runner does not save pasted scripts.
+trust.
+
+The **Python Script** button on the `Guly FunForMe` tab has two side tabs:
+
+- **Geschiedenis** lists every script you have run, newest first, up to 200
+  entries. You can filter it by category and load, delete or recategorize an
+  entry. History is stored in `%APPDATA%\pyRevit\GulyScriptRunner\history.json`.
+- **Scriptmap** lists the `.py` files in a folder, for example the folder where
+  you save scripts from VS Code. The default is `Documents\Revit Scripts`; use
+  **Map kiezen** to pick another folder. Double-click a file to load it.
 
 ### Step 3: Activate pyRevit Routes
 
@@ -112,6 +132,14 @@ uv run main.py
 ```
 
 That's it. Your AI client can now connect.
+
+### Deuren-canvas (Copilot)
+
+The workspace extension in `.github/extensions/revit-active-doors` provides a
+canvas that lists and filters doors from the active Revit document. It reads
+through the existing pyRevit Routes server, so keep Routes running in Revit.
+The canvas refresh button and its `refresh_doors` action reload the current
+door list; the list is capped at 2,000 entries per refresh.
 
 ## Connecting Your AI Client
 
@@ -158,7 +186,7 @@ mcp dev main.py
 
 Then open `http://127.0.0.1:6274` in your browser.
 
-## Supported Tools (51)
+## Supported Tools (52)
 
 ### Create (15)
 
@@ -171,7 +199,7 @@ Then open `http://127.0.0.1:6274` in your browser.
 | `create_grid` | Create column grid lines |
 | `create_structural_framing` | Create structural beams and framing |
 | `create_sheet` | Create new drawing sheets |
-| `create_schedule` | Create schedules with custom fields |
+| `create_schedule` | Create schedules with custom or all schedulable fields and optionally activate them |
 | `create_room` | Create rooms at specified levels |
 | `create_room_separation` | Create room separation boundary lines |
 | `create_duct` | Create ducts between two points (MEP) |
@@ -180,13 +208,14 @@ Then open `http://127.0.0.1:6274` in your browser.
 | `create_detail_line` | Create view-specific detail lines |
 | `create_view` | Create floor plans, sections, elevations, 3D views |
 
-### Query (12)
+### Query (13)
 
 | Tool | Description |
 |------|-------------|
 | `get_revit_status` | Check if the API is active and responding |
 | `get_revit_model_info` | Get model information |
 | `list_levels` | Get all levels with elevations |
+| `compare_open_model_levels` | Compare level names and heights across all open Revit project models |
 | `list_families` | Get available family types |
 | `list_family_categories` | Get all family categories |
 | `get_revit_view` | Export a view as an image |
@@ -253,7 +282,7 @@ Two runtimes communicate over HTTP:
 | Component | Runtime | Location | Purpose |
 |-----------|---------|----------|---------|
 | `main.py` + `tools/` | Python 3.11+ (CPython) | Your machine | MCP protocol, tool definitions |
-| `startup.py` + `revit_mcp/` | IronPython 2.7 (inside Revit) | Revit process | pyRevit route handlers, Revit API |
+| `pyrevit_extension/mcp_server/.../startup.py` + `revit_mcp/` | IronPython 2.7 (inside Revit) | Revit process | pyRevit route handlers, Revit API |
 
 ## Multi-Version Revit Support
 

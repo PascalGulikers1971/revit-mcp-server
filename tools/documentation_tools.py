@@ -39,27 +39,38 @@ def register_documentation_tools(mcp, revit_get, revit_post, revit_image=None):
     @mcp.tool()
     async def create_schedule(
         category: str,
-        fields: list[str] = None,
+        fields: list[str] | str = None,
         schedule_name: str = None,
+        include_all_fields: bool = False,
+        activate: bool = False,
         ctx: Context = None,
     ) -> str:
         """Create a schedule (quantity takeoff view) for a specific element category.
 
         Schedules tabulate element data — e.g., a wall schedule showing all walls
-        with their types, lengths, and areas. The schedule appears as a new view
-        in the Revit project browser.
+        with their types, lengths, and areas. Use category="OST_Levels" for a
+        level schedule. The schedule appears as a new view in the Revit project
+        browser and can optionally be activated. For a level schedule containing
+        all schedulable fields and opened immediately, use category="OST_Levels",
+        include_all_fields=True, and activate=True.
 
         Args:
-            category: BuiltInCategory name, e.g. "OST_Walls", "OST_Rooms" (required)
+            category: BuiltInCategory name, e.g. "OST_Levels", "OST_Walls",
+                "OST_Rooms" (required)
             fields: Parameter names to include as columns (optional, uses default set)
                 e.g., ["Family and Type", "Length", "Area", "Mark"]
             schedule_name: Name for the schedule view (optional, auto-generated)
+            include_all_fields: Add every field schedulable for this category
+                (defaults to False; otherwise uses fields or the default set)
+            activate: Switch Revit to the newly created schedule after creation
             ctx: MCP context for logging
         """
         data = {
             "category": category,
             "fields": fields,
             "schedule_name": schedule_name,
+            "include_all_fields": include_all_fields,
+            "activate": activate,
         }
         response = await revit_post("/create_schedule/", data, ctx)
         return format_response(response)

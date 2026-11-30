@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ticker" style="--tp-h: 70">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revit MCP Server — 54 tools, one open model</title>
+<meta name="description" content="MCP server for Autodesk Revit: 54 tools for building, editing, analysis, clash, MEP, documentation and interop. Speaks stdio, SSE and streamable HTTP through pyRevit Routes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles/theme.css">
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+
+<div class="tape" aria-label="Server tape">
+  <div class="tape__track">
+    <div class="tape__item"><span>TOOLS</span><span class="tape__px">54</span><span class="up">+2 VS README</span></div>
+    <div class="tape__item"><span>READ</span><span class="tape__px" data-count="read">19</span><span class="muted">·</span><span>WRITE</span><span class="tape__px" data-count="write">35</span></div>
+    <div class="tape__item"><span>REVIT</span><span class="tape__px">2024–2027</span></div>
+    <div class="tape__item"><span>ROUTES</span><span class="tape__px">:48884</span><span class="up">LOCAL</span></div>
+    <div class="tape__item"><span>MCP</span><span class="tape__px">:8000/mcp</span></div>
+    <div class="tape__item"><span>TRANSPORTS</span><span class="tape__px">4</span></div>
+    <div class="tape__item"><span>UNITS</span><span class="tape__px">MM IN</span><span class="muted">·</span><span class="tape__px">FEET OUT</span></div>
+    <div class="tape__item"><span>LICENSE</span><span class="tape__px">MIT</span></div>
+  </div>
+</div>
+
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12V4l4 3 4-3 4 3v5"/></svg>
+      </span>
+      REVIT/MCP <span class="brand__sub">SERVER</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a class="nav__link" href="#coverage" aria-current="page">Coverage</a>
+      <a class="nav__link" href="#session">Session</a>
+      <a class="nav__link" href="#transports">Transports</a>
+      <a class="nav__link" href="#install">Install</a>
+      <a class="nav__link" href="#questions">Questions</a>
+    </nav>
+    <div class="nav__links" style="gap:10px">
+      <a class="btn nav__cta" href="console.html">Open blotter</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero tp-web-stage">
+    <span class="tp-fx" aria-hidden="true"></span>
+    <div class="hero__in">
+      <div class="hero__body">
+        <div class="eyebrow">Autodesk Revit · pyRevit Routes · CPython 3.11+</div>
+        <h1 class="hero__head">
+          54 tools on one open model, <em>zero</em> ribbon clicks.
+        </h1>
+        <p class="hero__mech">
+          The server speaks MCP over stdio, SSE or streamable HTTP and drives Revit through
+          pyRevit Routes on <code>localhost:48884</code>. Claude Desktop, Claude Code, Cursor,
+          Windsurf and Copilot connect the same way: one config line, no add-in to build.
+        </p>
+        <div class="hero__cta" id="heroCta">
+          <a class="btn" href="#install">
+            Start the server
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7h9M7.5 3.5 11 7l-3.5 3.5"/></svg>
+          </a>
+          <a class="btn btn--ghost" href="console.html">Inspect 54 tools</a>
+        </div>
+        <div class="hero__facts">
+          <span class="chip"><b>Revit</b> 2024 · 2025 · 2026 · 2027</span>
+          <span class="chip"><b>Units</b> mm in, feet out</span>
+          <span class="chip"><b>Docs</b> <span data-count="documented">52</span>/<span data-count="tools">54</span> tools listed</span>
+          <span class="chip"><b>License</b> MIT</span>
+        </div>
+      </div>
+      <div class="hero__aside">
+        <div class="hero__shot">
+          <img src="../images/revit_current_state.png" alt="Revit session with the pyRevit routes server responding, captured by get_revit_view" width="900" height="1125">
+        </div>
+        <div class="hero__giant">
+          <div class="hero__giantNum" data-count="tools">54</div>
+          <div class="hero__giantLabel">Registered tools<br>across 7 books</div>
+        </div>
+        <div class="hero__meter">
+          <div class="hero__cell">
+            <div class="hero__cellNum">:48884</div>
+            <div class="hero__cellLabel">Routes port</div>
+          </div>
+          <div class="hero__cell">
+            <div class="hero__cellNum">4</div>
+            <div class="hero__cellLabel">Transports</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-label="Requirements">
+    <div class="wrap strip__in">
+      <div class="strip__lead">Runs on</div>
+      <div class="strip__item"><i></i>Windows 10 / 11</div>
+      <div class="strip__item"><i></i>Revit <span>2024</span></div>
+      <div class="strip__item"><i></i>Revit <span>2025</span></div>
+      <div class="strip__item"><i></i>Revit <span>2026</span></div>
+      <div class="strip__item"><i></i>Revit <span>2027</span></div>
+      <div class="strip__item"><i></i>pyRevit <span>routes on</span></div>
+      <div class="strip__item"><i></i>uv <span>package manager</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="coverage">
+    <div class="wrap">
+      <div class="sec__head" data-reveal="theme" data-reveal-index="0">
+        <div>
+          <div class="eyebrow">Coverage · 7 books</div>
+          <h2 class="sec__title">Every call lands on the open document</h2>
+        </div>
+        <p class="sec__note">
+          One server, one config line. The tools are grouped the way a session actually runs:
+          create, query, modify, analyze, document, interop, and one escape hatch for raw IronPython.
+        </p>
+      </div>
+
+      <div class="bento">
+        <div class="tile" data-reveal="theme" data-reveal-index="1">
+          <div class="tile__num" data-count="tools">54</div>
+          <h3 class="tile__title">Registered tools</h3>
+          <p class="tile__text">15 create · 15 query · 10 modify · 6 analyze · 3 document · 4 interop · 1 escape hatch.</p>
+          <div class="tile__foot">Read <span data-count="read">19</span> · Write <span data-count="write">35</span></div>
+        </div>
+
+        <div class="tile tile--2 tile--media" data-reveal="theme" data-reveal-index="2">
+          <div class="tile__media">
+            <img src="../images/get_view_tool.png" alt="A Revit view exported as a PNG by get_revit_view" width="900" height="1125">
+          </div>
+          <div class="tile__plate">
+            <h3 class="tile__title">get_revit_view → PNG</h3>
+            <p class="tile__text">Export the active view as an image and read it back in the same turn. No screenshot tool, no print driver.</p>
+          </div>
+        </div>
+
+        <div class="tile tile--surf" data-reveal="theme" data-reveal-index="3">
+          <div class="tile__num">4</div>
+          <h3 class="tile__title">Transports</h3>
+          <p class="tile__text">stdio for desktop clients, SSE for legacy, streamable HTTP for the rest, and a combined mode that serves both.</p>
+          <div class="tile__foot">Default: stdio</div>
+        </div>
+
+        <div class="tile tile--2" data-reveal="theme" data-reveal-index="4">
+          <h3 class="tile__title">Millimetres in, feet out</h3>
+          <p class="tile__text">
+            Every tool takes mm and converts to Revit's internal feet on the way in: metres ×1000,
+            feet ×304.8, inches ×25.4. You never hand a float to the Revit API and hope.
+          </p>
+          <div class="mini">
+            <div class="mini__cell"><div class="mini__k">Input</div><div class="mini__v">millimetres</div></div>
+            <div class="mini__cell"><div class="mini__k">Internal</div><div class="mini__v">decimal feet</div></div>
+          </div>
+        </div>
+
+        <div class="tile tile--2 tile--surf" data-reveal="theme" data-reveal-index="5">
+          <h3 class="tile__title">Destructive calls take ids</h3>
+          <p class="tile__text">
+            <code class="mono">delete_elements</code> and <code class="mono">modify_element</code> need the ElementIds you
+            pulled from a query first. Nothing is removed by category sweep, so a bad prompt cannot empty a model
+            in one word.
+          </p>
+          <div class="tile__foot">Query → ids → write</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="session">
+    <div class="wrap">
+      <div class="sec__head" data-reveal="theme" data-reveal-index="0">
+        <div>
+          <div class="eyebrow">Session · sample trace</div>
+          <h2 class="sec__title">Four calls, one undo stack</h2>
+        </div>
+        <p class="sec__note">A read, a filter, a write and a save. Every write is a transaction in the Revit session, not a batch file run overnight.</p>
+      </div>
+
+      <div class="band">
+        <div class="band__media" data-reveal="theme" data-reveal-index="1">
+          <img src="../images/list_model_tool.png" alt="Model listing returned by the Revit MCP server" width="900" height="1125">
+        </div>
+        <div class="band__plate" data-reveal="theme" data-reveal-index="2">
+          <div class="eyebrow">Architecture note · LLM.txt</div>
+          <blockquote class="band__quote">
+            Revit stays the source of truth. The server holds no model state: it forwards the call,
+            waits for the Routes response and hands the JSON back. <b>Kill the server, the model is untouched.</b>
+          </blockquote>
+          <div class="log" aria-label="Sample session trace">
+            <div class="log__row"><span class="log__t">GET</span><span class="log__v">/revit_mcp/status/ → {"status":"<em>active</em>","revit_available":true}</span></div>
+            <div class="log__row"><span class="log__t">CALL</span><span class="log__v">list_levels</span></div>
+            <div class="log__row"><span class="log__t">CALL</span><span class="log__v">ai_element_filter · OST_StructuralFraming</span></div>
+            <div class="log__row"><span class="log__t">CALL</span><span class="log__v">modify_element · id 104231</span></div>
+            <div class="log__row"><span class="log__t">CALL</span><span class="log__v">save_document</span></div>
+          </div>
+          <div class="band__by">Illustrative trace · commands are real tool names</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="transports">
+    <div class="wrap">
+      <div class="sec__head" data-reveal="theme" data-reveal-index="0">
+        <div>
+          <div class="eyebrow">Transports · 4 modes</div>
+          <h2 class="sec__title">Pick the pipe, keep the tools</h2>
+        </div>
+        <p class="sec__note">Same 54 tools on every transport. The flag decides who can connect, nothing else changes.</p>
+      </div>
+
+      <div class="plans">
+        <div class="plan" data-reveal="theme" data-reveal-index="1">
+          <div class="plan__flag">Default</div>
+          <div class="plan__name">stdio</div>
+          <div class="plan__price">no flag</div>
+          <div class="plan__sub">stdin / stdout</div>
+          <ul class="plan__list">
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Claude Desktop</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Claude Code</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>No port, no daemon</li>
+          </ul>
+          <a class="btn btn--ghost plan__cta" href="#install">Copy config</a>
+        </div>
+
+        <div class="plan plan--hi" data-reveal="theme" data-reveal-index="2">
+          <div class="plan__flag">HTTP clients</div>
+          <div class="plan__name">Streamable HTTP</div>
+          <div class="plan__price">--streamable-http</div>
+          <div class="plan__sub">POST /mcp on :8000</div>
+          <ul class="plan__list">
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Cursor, Windsurf, Copilot</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>One endpoint: <span class="mono">/mcp</span></li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Inspector: <span class="mono">mcp dev main.py</span></li>
+          </ul>
+          <a class="btn plan__cta" href="#install">Start the server</a>
+        </div>
+
+        <div class="plan" data-reveal="theme" data-reveal-index="3">
+          <div class="plan__flag">Maximum compatibility</div>
+          <div class="plan__name">Combined</div>
+          <div class="plan__price">--combined</div>
+          <div class="plan__sub">SSE + HTTP, one process</div>
+          <ul class="plan__list">
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>SSE <span class="mono">/sse</span> + <span class="mono">/messages/</span></li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Streamable <span class="mono">/mcp</span></li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Legacy and modern clients</li>
+          </ul>
+          <a class="btn btn--ghost plan__cta" href="#install">Start the server</a>
+        </div>
+      </div>
+
+      <div class="band" id="install" style="margin-top:var(--tp-bw)">
+        <div class="band__plate">
+          <div class="eyebrow">Install · five steps</div>
+          <h2 class="sec__title" style="font-size:clamp(20px,2.2vw,26px)">From clone to first call</h2>
+          <ol class="plan__list" style="counter-reset:step">
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Clone the repo and run <span class="mono">uv sync</span>.</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Add <span class="mono">pyrevit_extension/mcp_server</span> as a pyRevit custom extension path.</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>pyRevit → Settings → Routes → enable the Routes server.</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Open <span class="mono">http://localhost:48884/revit_mcp/status/</span> and check <span class="mono">"status": "active"</span>.</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7.5 5.5 11 12 3.5"/></svg>Run the server and point your client at it.</li>
+          </ol>
+        </div>
+        <div class="band__plate" style="background:var(--tp-canvas);justify-content:flex-start">
+          <div class="eyebrow">Shell</div>
+          <div class="code">git clone https://github.com/Demolinator/revit-mcp-server.git
+cd revit-mcp-server
+uv sync
+
+# pyRevit: Routes enabled, extension path added
+uv run main.py --combined
+
+# verify the model side
+curl http://localhost:48884/revit_mcp/status/</div>
+          <div class="code"><span class="k">{
+  "mcpServers": {
+    "revit": {
+      "command": "uv",
+      "args": ["run", "main.py"],
+      "cwd": "/path/to/revit-mcp-server"
+    }
+  }
+}</span></div>
+          <div class="band__by">Config block for Claude Desktop / Claude Code</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="questions">
+    <div class="wrap">
+      <div class="sec__head" data-reveal="theme" data-reveal-index="0">
+        <div>
+          <div class="eyebrow">Questions · three objections</div>
+          <h2 class="sec__title">Asked flatly, answered flatly</h2>
+        </div>
+      </div>
+
+      <div class="faq" data-reveal="theme" data-reveal-index="1">
+        <div class="faq__row">
+          <button class="faq__q" type="button" aria-expanded="true" aria-controls="faq1" id="faqbtn1">
+            Does it work with no model open?
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 1v12M1 7h12"/></svg>
+          </button>
+          <p class="faq__a" id="faq1" role="region" aria-labelledby="faqbtn1">
+            No. The tools need an active document. <code>get_revit_status</code> returns
+            <code>revit_available: false</code> and the write calls fail at the Routes layer, not silently.
+            Open a project first, then start the server.
+          </p>
+        </div>
+
+        <div class="faq__row">
+          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq2" id="faqbtn2">
+            Which Revit versions?
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 1v12M1 7h12"/></svg>
+          </button>
+          <p class="faq__a" id="faq2" role="region" aria-labelledby="faqbtn2" hidden>
+            2024, 2025, 2026 and 2027. The ElementId split is handled by two helpers in the extension
+            (<code>.Value</code> with an <code>.IntegerValue</code> fallback), so no flags. Revit 2027 runs on
+            .NET 10 — you need a pyRevit build that supports it, because pyRevit owns that surface.
+          </p>
+        </div>
+
+        <div class="faq__row">
+          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq3" id="faqbtn3">
+            Is the model at risk from a bad prompt?
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 1v12M1 7h12"/></svg>
+          </button>
+          <p class="faq__a" id="faq3" role="region" aria-labelledby="faqbtn3" hidden>
+            Writes take explicit ElementIds, so a delete needs ids you already read. Everything runs inside
+            the open session and lands on Revit's undo stack (<code>Ctrl+Z</code> works). The server is local
+            only: <code>127.0.0.1:8000</code> in, <code>localhost:48884</code> out, nothing leaves the machine.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="closing__bg" aria-hidden="true">
+      <img src="../images/revit_save_confirmation.png" alt="" width="900" height="1125">
+    </div>
+    <div class="closing__fx" aria-hidden="true"></div>
+    <div class="wrap closing__in">
+      <div class="eyebrow">46 lines of Python to a live session</div>
+      <h2 class="closing__title">Start the server</h2>
+      <div class="closing__plate">
+        Windows 10/11 · Revit 2024–2027 · pyRevit with Routes enabled · uv.
+        No cloud round trip, no model upload, no add-in to compile.
+      </div>
+      <a class="btn" href="#install">
+        Start the server
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7h9M7.5 3.5 11 7l-3.5 3.5"/></svg>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span>Revit MCP Server · MIT · Talal Ahmed</span>
+    <div class="foot__links">
+      <a href="console.html">Blotter</a>
+      <a href="https://github.com/Demolinator/revit-mcp-server">GitHub</a>
+      <a href="https://github.com/Demolinator/revit-mcp-server#readme">README</a>
+      <a href="https://github.com/Demolinator/revit-mcp-server/blob/main/LLM.txt">LLM.txt</a>
+    </div>
+  </div>
+</footer>
+
+<div class="sticky-cta" data-show="false">
+  <a class="btn" href="#install">Start the server</a>
+  <a class="btn btn--ghost" href="console.html">Blotter</a>
+</div>
+
+<script src="js/tools-data.js"></script>
+<script src="js/reveal.js"></script>
+<script src="js/landing.js"></script>
+</body>
+</html>

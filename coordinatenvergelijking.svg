@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-labelledby="title desc">
+  <title id="title">Projectcoördinaten vergelijking AR en SE</title>
+  <desc id="desc">Vergelijking van de projectlocatiecoördinaten van de modeloorsprong en de projecthoek van de AR- en SE-Revitmodellen, met berekende verschillen.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f3f6fa; }
+      .card { fill: #fff; stroke: #dce4ed; stroke-width: 2; }
+      .navy { fill: #17324d; }
+      .title { font: 700 34px "Segoe UI", Arial, sans-serif; fill: #17324d; }
+      .subtitle { font: 400 17px "Segoe UI", Arial, sans-serif; fill: #5b6b7b; }
+      .model { font: 700 17px "Segoe UI", Arial, sans-serif; fill: #fff; }
+      .label { font: 600 14px "Segoe UI", Arial, sans-serif; fill: #68798a; letter-spacing: .8px; }
+      .value { font: 700 24px "Segoe UI", Arial, sans-serif; fill: #21384c; }
+      .unit { font: 500 15px "Segoe UI", Arial, sans-serif; fill: #68798a; }
+      .small { font: 400 14px "Segoe UI", Arial, sans-serif; fill: #68798a; }
+      .deltaLabel { font: 600 14px "Segoe UI", Arial, sans-serif; fill: #617487; }
+      .deltaValue { font: 700 20px "Segoe UI", Arial, sans-serif; fill: #153a5a; }
+      .warn { font: 600 14px "Segoe UI", Arial, sans-serif; fill: #805400; }
+      .foot { font: 400 13px "Segoe UI", Arial, sans-serif; fill: #718091; }
+      .rule { stroke: #e3eaf1; stroke-width: 1; }
+      .accent { fill: #e8f2fb; }
+      .warningBox { fill: #fff5df; stroke: #f2d89a; stroke-width: 1.5; }
+      .pill { fill: #e8f2fb; }
+      .pillText { font: 700 12px "Segoe UI", Arial, sans-serif; fill: #28577c; letter-spacing: .5px; }
+      .arrow { stroke: #6f8ba4; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#6f8ba4"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1440" height="960"/>
+  <text class="title" x="72" y="72">Projectcoördinaten vergelijken</text>
+  <text class="subtitle" x="72" y="105">Modeloorsprong volgens de actieve Revit Project Location · coördinaten in meters</text>
+
+  <!-- Model cards -->
+  <rect class="card" x="72" y="145" width="610" height="370" rx="18"/>
+  <path class="navy" d="M90 145h574a18 18 0 0 1 18 18v59H72v-59a18 18 0 0 1 18-18z"/>
+  <text class="model" x="100" y="188">STD-ARC-KRP-ZZ-M3-AR-0001_central</text>
+  <rect class="pill" x="545" y="166" width="109" height="28" rx="14"/>
+  <text class="pillText" x="566" y="185">AR-MODEL</text>
+
+  <text class="label" x="108" y="267">EASTING (OOST)</text>
+  <text class="value" x="108" y="304">100239.970</text>
+  <text class="unit" x="275" y="304">m</text>
+  <line class="rule" x1="108" y1="324" x2="646" y2="324"/>
+  <text class="label" x="108" y="357">NORTHING (NOORD)</text>
+  <text class="value" x="108" y="394">435875.440</text>
+  <text class="unit" x="275" y="394">m</text>
+  <line class="rule" x1="108" y1="414" x2="646" y2="414"/>
+  <text class="label" x="108" y="447">ELEVATION (HOOGTE)</text>
+  <text class="value" x="108" y="484">0.000</text>
+  <text class="unit" x="190" y="484">m</text>
+  <text class="label" x="372" y="447">PROJECTHOEK</text>
+  <text class="value" x="372" y="484">41.040769°</text>
+
+  <rect class="card" x="758" y="145" width="610" height="370" rx="18"/>
+  <path class="navy" d="M776 145h574a18 18 0 0 1 18 18v59H758v-59a18 18 0 0 1 18-18z"/>
+  <text class="model" x="786" y="188">STD-ARC-KRP-ZZ-M3-SE-0001_central</text>
+  <rect class="pill" x="1240" y="166" width="109" height="28" rx="14"/>
+  <text class="pillText" x="1264" y="185">SE-MODEL</text>
+
+  <text class="label" x="794" y="267">EASTING (OOST)</text>
+  <text class="value" x="794" y="304">84901.629</text>
+  <text class="unit" x="941" y="304">m</text>
+  <line class="rule" x1="794" y1="324" x2="1332" y2="324"/>
+  <text class="label" x="794" y="357">NORTHING (NOORD)</text>
+  <text class="value" x="794" y="394">444972.384</text>
+  <text class="unit" x="941" y="394">m</text>
+  <line class="rule" x1="794" y1="414" x2="1332" y2="414"/>
+  <text class="label" x="794" y="447">ELEVATION (HOOGTE)</text>
+  <text class="value" x="794" y="484">0.000</text>
+  <text class="unit" x="876" y="484">m</text>
+  <text class="label" x="1058" y="447">PROJECTHOEK</text>
+  <text class="value" x="1058" y="484">107.381188°</text>
+
+  <!-- Differences -->
+  <rect class="card" x="72" y="545" width="1296" height="245" rx="18"/>
+  <text class="label" x="108" y="590">VERSCHIL (SE − AR)</text>
+  <line class="rule" x1="108" y1="610" x2="1332" y2="610"/>
+
+  <text class="deltaLabel" x="108" y="650">Δ EASTING</text>
+  <text class="deltaValue" x="108" y="682">−15338.341 m</text>
+  <text class="small" x="108" y="708">SE ligt westelijker in de gerapporteerde coördinaten.</text>
+
+  <line class="rule" x1="520" y1="632" x2="520" y2="752"/>
+  <text class="deltaLabel" x="560" y="650">Δ NORTHING</text>
+  <text class="deltaValue" x="560" y="682">+9096.944 m</text>
+  <text class="small" x="560" y="708">SE ligt noordelijker in de gerapporteerde coördinaten.</text>
+
+  <line class="rule" x1="970" y1="632" x2="970" y2="752"/>
+  <text class="deltaLabel" x="1010" y="650">HORIZONTALE AFSTAND</text>
+  <text class="deltaValue" x="1010" y="682">17833.089 m</text>
+  <text class="small" x="1010" y="708">Berekend uit ΔE en ΔN.</text>
+
+  <rect class="accent" x="108" y="736" width="450" height="36" rx="9"/>
+  <text class="deltaLabel" x="126" y="760">Δ ELEVATION</text>
+  <text class="deltaValue" x="300" y="761">0.000 m</text>
+  <rect class="accent" x="580" y="736" width="752" height="36" rx="9"/>
+  <text class="deltaLabel" x="598" y="760">VERSCHIL PROJECTHOEK</text>
+  <text class="deltaValue" x="850" y="761">+66.340419°</text>
+
+  <rect class="warningBox" x="72" y="815" width="1296" height="72" rx="14"/>
+  <text class="warn" x="100" y="845">Let op:</text>
+  <text class="small" x="158" y="845">coördinatenstelsel/EPSG-code is niet onafhankelijk vastgesteld. Vergelijk de waarden alleen als beide modellen</text>
+  <text class="small" x="100" y="868">dezelfde coördinatenreferentie gebruiken. De projecthoek is de Revit-hoek t.o.v. de gerapporteerde projectlocatie.</text>
+  <text class="foot" x="72" y="923">Bron: actieve Project Location in de twee geopende Revit-modellen. Waarden afgerond op 0.001 m.</text>
+</svg>

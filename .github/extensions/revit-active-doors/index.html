@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Deuren actief Revit-model</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Deuren actief Revit-model</h1>
+          <p>Deurinstanties uit het huidige actieve document.</p>
+        </div>
+        <button id="refresh" type="button">Vernieuwen</button>
+      </header>
+      <section class="toolbar" aria-label="Deuren zoeken">
+        <label for="search">Zoek op ID, type of verdieping</label>
+        <input id="search" type="search" autocomplete="off">
+        <p id="summary">Nog geen deuren geladen.</p>
+      </section>
+      <p id="status" role="status" aria-live="polite">Deuren laden…</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Element-ID</th>
+              <th scope="col">Type</th>
+              <th scope="col">Verdieping</th>
+              <th scope="col">Hoogte (mm)</th>
+            </tr>
+          </thead>
+          <tbody id="doors"></tbody>
+        </table>
+      </div>
+    </main>
+  </body>
+</html>

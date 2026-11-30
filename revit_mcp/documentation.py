@@ -14,6 +14,46 @@ import os
 logger = logging.getLogger(__name__)
 
 
+def normalize_category_name(category):
+    """Normalize user-friendly category names to Revit BuiltInCategory tokens."""
+    if category is None:
+        return None
+    if not isinstance(category, str):
+        return str(category)
+
+    cleaned = category.strip()
+    if not cleaned:
+        return cleaned
+
+    key = cleaned.replace("-", "_").replace(" ", "_")
+    lower_key = key.lower()
+    alias_map = {
+        "ost_levels": "OST_Levels",
+        "levels": "OST_Levels",
+        "level": "OST_Levels",
+        "ost_walls": "OST_Walls",
+        "walls": "OST_Walls",
+        "ost_rooms": "OST_Rooms",
+        "rooms": "OST_Rooms",
+        "ost_doors": "OST_Doors",
+        "doors": "OST_Doors",
+        "ost_windows": "OST_Windows",
+        "windows": "OST_Windows",
+    }
+    if lower_key in alias_map:
+        return alias_map[lower_key]
+    if lower_key.startswith("ost_"):
+        suffix = "_".join(part.capitalize() for part in key.split("_")[1:] if part)
+        return "OST_{}".format(suffix)
+
+    words = [part for part in key.split("_") if part]
+    if words:
+        title_case = "".join(word[:1].upper() + word[1:] for word in words)
+        return "OST_{}".format(title_case)
+
+    return cleaned
+
+
 def register_documentation_routes(api):
     """Register all documentation routes with the API"""
 
@@ -128,7 +168,7 @@ def register_documentation_routes(api):
             )
 
     @api.route("/create_schedule/", methods=["POST"])
-    def create_schedule_handler(doc, request):
+    def create_schedule_handler(doc, uidoc, request):
         """Create a schedule view in Revit."""
         try:
             if not doc:
@@ -143,9 +183,15 @@ def register_documentation_routes(api):
 
             data = json.loads(request.data) if isinstance(request.data, str) else request.data
 
-            category_str = data.get("category")
+            category_str = normalize_category_name(data.get("category"))
             fields = data.get("fields")
+            if isinstance(fields, str):
+                fields = [fields]
             schedule_name = data.get("schedule_name")
+            if schedule_name is not None and not str(schedule_name).strip():
+                schedule_name = None
+            include_all_fields = data.get("include_all_fields", False)
+            activate = data.get("activate", False)
 
             if not category_str:
                 return routes.make_response(
@@ -186,7 +232,18 @@ def register_documentation_routes(api):
                 fields_added = []
                 fields_failed = []
 
-                if fields:
+                if include_all_fields:
+                    for sf in schedulable_fields:
+                        try:
+                            field_name = sf.GetName(doc)
+                            sched_def.AddField(sf)
+                            fields_added.append(field_name)
+                        except Exception:
+                            try:
+                                fields_failed.append(sf.GetName(doc))
+                            except Exception:
+                                fields_failed.append("<unknown>")
+                elif fields:
                     for field_name in fields:
                         found = False
                         for sf in schedulable_fields:
@@ -226,17 +283,31 @@ def register_documentation_routes(api):
 
                 t.Commit()
 
+                activation_error = None
+                if activate:
+                    try:
+                        if not uidoc:
+                            raise RuntimeError("No active Revit UI document")
+                        uidoc.ActiveView = schedule
+                    except Exception as e:
+                        activation_error = str(e)
+
                 # Get category display name
                 cat_display = category_str.replace("OST_", "").lower()
 
                 result = {
-                    "status": "success",
+                    "status": (
+                        "partial_success"
+                        if activation_error or (include_all_fields and fields_failed)
+                        else "success"
+                    ),
                     "created": {
                         "id": get_element_id_value(schedule),
                         "name": schedule.Name,
                         "category": cat_display,
                         "fields": fields_added,
                         "row_count": row_count,
+                        "activated": activate and activation_error is None,
                     },
                     "message": "Created {} schedule with {} field{} and {} row{}".format(
                         cat_display,
@@ -246,6 +317,10 @@ def register_documentation_routes(api):
                         "s" if row_count != 1 else "",
                     ),
                 }
+
+                if activation_error:
+                    result["activation_error"] = activation_error
+                    result["message"] += "; schedule was created but could not be activated"
 
                 if fields_failed:
                     # Get available field names for error context
@@ -257,6 +332,10 @@ def register_documentation_routes(api):
                             continue
                     result["fields_not_found"] = fields_failed
                     result["available_fields"] = sorted(available)[:30]
+
+                if include_all_fields and fields_failed:
+                    result["fields_not_added"] = fields_failed
+                    result["message"] += "; some schedulable fields could not be added"
 
                 return routes.make_response(data=result)
 

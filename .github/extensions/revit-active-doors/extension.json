@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "revit-active-doors",
+      "displayName": "Deuren actief Revit-model",
+      "description": "Toont de deuren in het actieve Revit-model en laat ze filteren en verversen.",
+      "actions": [
+        {
+          "name": "refresh_doors",
+          "description": "Leest de deuren in het actieve Revit-model opnieuw in."
+        }
+      ]
+    }
+  ]
+}

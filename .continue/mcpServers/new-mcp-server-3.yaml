@@ -1,0 +1,13 @@
+name: Pascal Revit MCP
+version: 1.0.0
+schema: v1
+
+mcpServers:
+  - name: Revit MCP
+    command: uv
+    args:
+      - run
+      - --directory
+      - C:\Tools\revit-mcp-server
+      - main.py
+    env: {}

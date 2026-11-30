@@ -34,9 +34,10 @@ revit-mcp-python/
 │   ├── annotation_tools.py                   # Annotation (dimensions, wall tags)
 │   ├── analysis_tools.py                     # Analysis (filter, rooms, materials, statistics)
 │   └── documentation_tools.py                # Documentation (sheets, schedules, export)
-├── revit-mcp-python.extension/               # pyRevit Extension
-│   ├── startup.py                            # Extension entry point - registers all routes
-│   └── revit_mcp/                            # Routes API modules (organized by functionality)
+├── pyrevit_extension/mcp_server/             # Lightweight pyRevit extension search root
+│   └── revit-mcp-python.extension/
+│       └── startup.py                        # Registers routes from the repository
+├── revit_mcp/                                # Routes API modules (organized by functionality)
 │       ├── __init__.py
 │       ├── status.py                         # Health check and status endpoints
 │       ├── model_info.py                     # Model information endpoints
@@ -64,10 +65,10 @@ revit-mcp-python/
    - Registers tools from modular tool system
    - Provides helper functions for GET/POST/Image requests
 
-2. **pyRevit Extension (`revit-mcp-python.extension/`)**:
-   - Contains the Routes API that runs inside Revit
-   - Modular route registration in `startup.py`
-   - Individual route modules in `revit_mcp/` directory
+2. **pyRevit Extension (`pyrevit_extension/mcp_server/`)**:
+   - Keeps pyRevit's extension search root separate from development files
+   - Registers the Routes API from `startup.py`
+   - Loads route modules from the repository's `revit_mcp/` directory
 
 3. **Tool Registration System (`tools/`)**:
    - Modular tool organization by functionality
@@ -431,8 +432,9 @@ The implementation provides 31 tools organized by category:
 - **get_revit_status**: Check if the Revit MCP API is active and responding
 - **get_revit_model_info**: Get comprehensive information about the current Revit model
 
-### **Model Information Tools (1)**
+### **Model Information Tools (2)**
 - **list_levels**: Get all levels with elevation information in the current Revit model
+- **compare_open_model_levels**: Compare level names and elevations across all open Revit project models
 
 ### **View & Image Tools (4)**
 - **get_revit_view**: Export a specific Revit view as an image
@@ -472,7 +474,7 @@ The implementation provides 31 tools organized by category:
 
 ### **Documentation Tools (5)**
 - **create_sheet**: Create a drawing sheet with title block for construction docs
-- **create_schedule**: Create a schedule (quantity takeoff view) for a category
+- **create_schedule**: Create a category schedule with selected or all schedulable fields; optionally activate it
 - **export_document**: Export a view/sheet to PDF, PNG, JPG, or DWG
 - **add_revision**: Create a revision and optionally assign it to sheets
 

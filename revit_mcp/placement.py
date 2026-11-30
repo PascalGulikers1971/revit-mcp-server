@@ -4,7 +4,13 @@ Placement Module for Revit MCP
 Handles family placement and element creation functionality
 """
 
-from utils import get_element_name, find_family_symbol_safely, get_element_id_value, suppress_warnings
+from utils import (
+    find_family_symbol_safely,
+    get_element_id_value,
+    get_element_name,
+    sanitize_string,
+    suppress_warnings,
+)
 from pyrevit import routes, revit, DB
 import json
 import os
@@ -607,6 +613,122 @@ def register_placement_routes(api):
             logger.error("Failed to list levels: {}".format(str(e)))
             return routes.make_response(
                 data={"error": "Failed to list levels: {}".format(str(e))}, status=500
+            )
+
+    @api.route("/compare_open_model_levels/", methods=["GET"])
+    def compare_open_model_levels(doc):
+        """Compare level names and elevations across all open project documents."""
+        try:
+            if not doc:
+                return routes.make_response(
+                    data={"error": "No active Revit document"}, status=503
+                )
+
+            model_docs = []
+            for open_doc in doc.Application.Documents:
+                if open_doc.IsValidObject and not open_doc.IsFamilyDocument:
+                    model_docs.append(open_doc)
+
+            model_docs.sort(
+                key=lambda model_doc: sanitize_string(model_doc.Title).lower()
+            )
+            if len(model_docs) < 2:
+                return routes.make_response(
+                    data={
+                        "error": "At least two open Revit project documents are required"
+                    },
+                    status=400,
+                )
+
+            models = []
+            levels_by_name = {}
+            for model_doc in model_docs:
+                model_name = sanitize_string(model_doc.Title)
+                levels = (
+                    DB.FilteredElementCollector(model_doc)
+                    .OfCategory(DB.BuiltInCategory.OST_Levels)
+                    .WhereElementIsNotElementType()
+                    .ToElements()
+                )
+                model_levels = {}
+                for level in levels:
+                    level_name = get_element_name(level)
+                    level_key = level_name.strip().lower()
+                    if level_key in model_levels:
+                        raise ValueError(
+                            "Model '{}' contains duplicate level names matching '{}'"
+                            .format(model_name, level_name)
+                        )
+                    elevation_mm = int(round(level.Elevation * 304.8))
+                    model_levels[level_key] = {
+                        "name": level_name,
+                        "elevation_mm": elevation_mm,
+                    }
+                    levels_by_name.setdefault(level_key, level_name)
+                models.append({"name": model_name, "levels": model_levels})
+
+            comparisons = []
+            for level_key, level_name in levels_by_name.items():
+                elevations = []
+                present_in = []
+                for model in models:
+                    level = model["levels"].get(level_key)
+                    elevations.append(
+                        level["elevation_mm"] if level is not None else None
+                    )
+                    if level is not None:
+                        present_in.append(model["name"])
+
+                present_elevations = [
+                    value for value in elevations if value is not None
+                ]
+                if len(present_in) != len(models):
+                    status = "missing"
+                    height_difference_mm = None
+                else:
+                    height_difference_mm = max(present_elevations) - min(
+                        present_elevations
+                    )
+                    status = "match" if height_difference_mm == 0 else "mismatch"
+
+                comparisons.append(
+                    {
+                        "name": level_name,
+                        "elevations_mm": elevations,
+                        "present_in": present_in,
+                        "status": status,
+                        "height_difference_mm": height_difference_mm,
+                    }
+                )
+
+            comparisons.sort(
+                key=lambda comparison: (
+                    min(
+                        value
+                        for value in comparison["elevations_mm"]
+                        if value is not None
+                    ),
+                    comparison["name"].lower(),
+                )
+            )
+            return routes.make_response(
+                data={
+                    "models": [{"name": model["name"]} for model in models],
+                    "comparisons": comparisons,
+                    "total_models": len(models),
+                    "total_levels": len(comparisons),
+                    "status": "success",
+                }
+            )
+        except Exception as e:
+            logger.error("Failed to compare levels in open Revit models: {}".format(str(e)))
+            return routes.make_response(
+                data={
+                    "error": "Failed to compare levels in open Revit models: {}".format(
+                        str(e)
+                    )
+                },
+                status=500,
             )
 
     logger.info("Placement routes registered successfully")
